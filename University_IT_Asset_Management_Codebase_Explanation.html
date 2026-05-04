@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>University IT Asset Management System - Full Codebase Explanation</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 18mm 16mm;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            color: #17202a;
+            line-height: 1.52;
+            font-size: 11.5pt;
+            margin: 0;
+        }
+
+        h1, h2, h3, h4 {
+            color: #12395b;
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: 25pt;
+            margin-top: 0;
+            border-bottom: 3px solid #12395b;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 18pt;
+            margin-top: 28px;
+            border-bottom: 1px solid #b8c7d6;
+            padding-bottom: 5px;
+            break-after: avoid;
+        }
+
+        h3 {
+            font-size: 14pt;
+            margin-top: 20px;
+            break-after: avoid;
+        }
+
+        h4 {
+            font-size: 12pt;
+            margin-bottom: 4px;
+        }
+
+        p {
+            margin: 8px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0 16px;
+            font-size: 10.3pt;
+        }
+
+        th, td {
+            border: 1px solid #b8c7d6;
+            padding: 7px 8px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #eaf1f8;
+            color: #12395b;
+            text-align: left;
+        }
+
+        code {
+            font-family: "Courier New", Courier, monospace;
+            background: #f1f4f7;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 10.2pt;
+        }
+
+        pre {
+            background: #f6f8fa;
+            border: 1px solid #c9d4df;
+            border-left: 4px solid #2b6da8;
+            padding: 10px;
+            overflow-wrap: break-word;
+            white-space: pre-wrap;
+            font-size: 9.3pt;
+            line-height: 1.38;
+            break-inside: avoid;
+        }
+
+        .cover {
+            min-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .subtitle {
+            color: #52677a;
+            font-size: 13pt;
+        }
+
+        .box {
+            border: 1px solid #b8c7d6;
+            background: #f8fbfd;
+            padding: 10px 12px;
+            margin: 12px 0;
+            break-inside: avoid;
+        }
+
+        .success {
+            border-left: 5px solid #238636;
+        }
+
+        .warning {
+            border-left: 5px solid #b7791f;
+        }
+
+        .page-break {
+            break-before: page;
+        }
+
+        ul, ol {
+            margin-top: 6px;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+
+        .small {
+            font-size: 10pt;
+            color: #4d5d6c;
+        }
+    </style>
+</head>
+<body>
+    <section class="cover">
+        <h1>University IT Asset Management System</h1>
+        <p class="subtitle">Full project explanation from beginner concepts to code-level understanding</p>
+        <p><strong>Technology:</strong> Hyperledger Fabric, JavaScript chaincode, Node.js, Express.js, HTML/CSS frontend</p>
+        <p><strong>Project folder used for final running demo:</strong><br>
+            <code>/home/treyan07/fabric-lab/fabric-samples/fabcar</code>
+        </p>
+        <p><strong>Original corrected project folder:</strong><br>
+            <code>/home/treyan07/Desktop/AssetManagement./fabcar</code>
+        </p>
+        <div class="box success">
+            <strong>Current status:</strong> The Fabric network, chaincode deployment, API wallet enrollment, backend server, frontend server, read, create, update, and search features were tested successfully.
+        </div>
+    </section>
+
+    <section class="page-break">
+        <h2>1. Assignment Tasks From The PDF</h2>
+        <p>The project requirement is to build a decentralized application for tracking university IT equipment. Each equipment record is stored on a Hyperledger Fabric ledger, not only in a normal database.</p>
+
+        <h3>Required Asset Fields</h3>
+        <table>
+            <tr><th>Field</th><th>Meaning</th><th>Example</th><th>Why This Data Type Is Used</th></tr>
+            <tr><td><code>asset ID</code></td><td>Unique key for each asset</td><td><code>ASSET001</code></td><td>String, because IDs contain letters and leading zeroes. A number would turn <code>001</code> into <code>1</code>.</td></tr>
+            <tr><td><code>device_type</code></td><td>Type of device</td><td><code>Laptop</code></td><td>String, because it is descriptive text.</td></tr>
+            <tr><td><code>brand</code></td><td>Device brand</td><td><code>Dell</code></td><td>String, because brand names are text.</td></tr>
+            <tr><td><code>purchase_year</code></td><td>Year of purchase</td><td><code>2024</code></td><td>Stored as string because Fabric transaction arguments arrive as strings and the project only displays/searches it. Integer could also be used if mathematical year comparison was needed.</td></tr>
+            <tr><td><code>department</code></td><td>Owning department</td><td><code>CSE</code></td><td>String, because department names/codes are text.</td></tr>
+            <tr><td><code>assigned_to</code></td><td>Faculty/staff member responsible for asset</td><td><code>Dr. Rahman</code></td><td>String, because names are text.</td></tr>
+        </table>
+
+        <h3>Required Features</h3>
+        <table>
+            <tr><th>Feature</th><th>Implemented In</th><th>How It Works</th></tr>
+            <tr><td>Create</td><td><code>createAsset</code> chaincode, <code>POST /create</code>, create form</td><td>User submits a new asset. API sends transaction to chaincode. Chaincode writes it to ledger.</td></tr>
+            <tr><td>Read All</td><td><code>queryAllAssets</code>, <code>GET /get-asset</code></td><td>Chaincode scans world state and returns all asset records.</td></tr>
+            <tr><td>Update assigned_to</td><td><code>updateAssignedTo</code>, <code>POST /update</code></td><td>Only the responsible person is changed. Other asset data remains unchanged.</td></tr>
+            <tr><td>Search by ID</td><td><code>queryAsset</code>, <code>GET /get-asset?key=ASSET001</code></td><td>Chaincode directly reads the state by key.</td></tr>
+            <tr><td>Search by department</td><td><code>queryByDepartment</code>, <code>GET /get-asset?department=CSE</code></td><td>Chaincode scans records and filters by department.</td></tr>
+            <tr><td>Search by device type</td><td><code>queryByDeviceType</code>, <code>GET /get-asset?device_type=Projector</code></td><td>Chaincode scans records and filters by device type.</td></tr>
+        </table>
+
+        <div class="box">
+            <strong>Important viva answer:</strong> This project does not use Solidity. Solidity is mainly used for Ethereum smart contracts. Hyperledger Fabric uses chaincode. In this project, chaincode is written in JavaScript using the <code>fabric-contract-api</code>.
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Basic Theory: What The Project Actually Is</h2>
+
+        <h3>What Is Blockchain?</h3>
+        <p>A blockchain is a distributed ledger. Instead of one central database controlled by one party, multiple network participants keep a shared copy of transaction history. Once valid data is committed, it becomes difficult to secretly change because all peers agree on the ledger state.</p>
+
+        <h3>What Is Hyperledger Fabric?</h3>
+        <p>Hyperledger Fabric is a permissioned blockchain framework. Permissioned means the network knows who its users and organizations are. It is different from public blockchains like Ethereum, where anyone can usually join anonymously.</p>
+
+        <h3>Fabric Components In This Project</h3>
+        <table>
+            <tr><th>Component</th><th>Simple Meaning</th><th>Role In This Project</th></tr>
+            <tr><td>Peer</td><td>Node that stores ledger and runs chaincode</td><td><code>peer0.org1.example.com</code> and <code>peer0.org2.example.com</code> endorse and store asset data.</td></tr>
+            <tr><td>Orderer</td><td>Orders valid transactions into blocks</td><td><code>orderer.example.com</code> sequences transactions before peers commit them.</td></tr>
+            <tr><td>Channel</td><td>Private blockchain subnet</td><td><code>mychannel</code> is where the asset ledger exists.</td></tr>
+            <tr><td>Chaincode</td><td>Smart contract logic in Fabric</td><td>Defines create, read, update, and search rules.</td></tr>
+            <tr><td>Ledger</td><td>Blockchain history plus current state</td><td>Stores IT asset records.</td></tr>
+            <tr><td>World State</td><td>Current latest values</td><td>Current asset data by key, for example <code>ASSET001</code>.</td></tr>
+            <tr><td>Wallet</td><td>Local identity storage for application users</td><td>Stores <code>admin</code> and <code>appUser</code> certificates for API access.</td></tr>
+            <tr><td>MSP</td><td>Membership Service Provider</td><td>Defines which identities belong to which organization.</td></tr>
+        </table>
+
+        <h3>Transaction Flow</h3>
+        <ol>
+            <li>User clicks a frontend button or submits a form.</li>
+            <li>The browser sends an HTTP request to the Express API.</li>
+            <li>The API loads the wallet identity <code>appUser</code>.</li>
+            <li>The API connects to Fabric Gateway.</li>
+            <li>The API calls a chaincode function.</li>
+            <li>For reads, Fabric returns data without changing the ledger.</li>
+            <li>For writes, Fabric endorses, orders, and commits the transaction.</li>
+            <li>The API returns JSON to the frontend.</li>
+            <li>The frontend displays the result in a table.</li>
+        </ol>
+    </section>
+
+    <section class="page-break">
+        <h2>3. Project Folder Structure</h2>
+        <pre>fabcar/
+  startFabric.sh
+  networkDown.sh
+  PROJECT_README.md
+  README.md
+  chaincode-javascript/
+    index.js
+    package.json
+    lib/fabcar.js
+    test/fabcar.js
+  api-server/
+    index.js
+    enrollAdmin.js
+    registerUser.js
+    query.js
+    createCar.js
+    changeOwner.js
+    models/
+      fabricGateway.js
+      assetsModel.js
+    controllers/
+      assetsController.js
+    routes/
+      assetsRoutes.js
+  fabcar-client/
+    index.html
+    styles.css</pre>
+
+        <h3>High-Level Responsibility</h3>
+        <table>
+            <tr><th>Folder/File</th><th>Responsibility</th></tr>
+            <tr><td><code>chaincode-javascript/lib/fabcar.js</code></td><td>The blockchain smart contract logic. This is the most important file for ledger behavior.</td></tr>
+            <tr><td><code>api-server</code></td><td>Backend REST API. It connects normal web requests to Fabric transactions.</td></tr>
+            <tr><td><code>fabcar-client</code></td><td>Frontend web page used by the user.</td></tr>
+            <tr><td><code>startFabric.sh</code></td><td>Starts test network, creates channel, deploys chaincode, and runs <code>initLedger</code>.</td></tr>
+            <tr><td><code>networkDown.sh</code></td><td>Stops the Fabric network and clears API wallet identities.</td></tr>
+        </table>
+    </section>
+
+    <section>
+        <h2>4. Chaincode: <code>chaincode-javascript/lib/fabcar.js</code></h2>
+        <p>This file contains the Fabric smart contract. In Ethereum, a similar file might be a Solidity contract. In Fabric, this JavaScript class extends <code>Contract</code> from <code>fabric-contract-api</code>.</p>
+
+        <h3>Imports And Class</h3>
+        <pre>'use strict';
+
+const { Contract } = require('fabric-contract-api');
+
+class FabCar extends Contract {
+    ...
+}
+
+module.exports = FabCar;</pre>
+        <table>
+            <tr><th>Element</th><th>Meaning</th><th>Why It Is Used</th><th>Alternative</th></tr>
+            <tr><td><code>'use strict'</code></td><td>Enables strict JavaScript rules</td><td>Helps catch mistakes like accidental global variables</td><td>Could omit it, but that makes code less safe</td></tr>
+            <tr><td><code>Contract</code></td><td>Base class for Fabric contracts</td><td>Fabric recognizes methods inside the contract as transaction functions</td><td>Could use lower-level <code>fabric-shim</code>, but it is more complex</td></tr>
+            <tr><td><code>FabCar</code></td><td>Contract class name retained from lab</td><td>Keeps compatibility with original FabCar project structure</td><td>Could rename to <code>AssetContract</code>, but then deployment/client references should also be adjusted carefully</td></tr>
+        </table>
+
+        <h3><code>initLedger(ctx)</code></h3>
+        <p>This function initializes the ledger with sample IT assets. It is called during deployment by <code>startFabric.sh</code>.</p>
+        <pre>async initLedger(ctx) {
+    const assets = [
+        { device_type: 'Laptop', brand: 'Dell', purchase_year: '2023',
+          department: 'CSE', assigned_to: 'Dr. Rahman' },
+        ...
+    ];
+
+    for (let i = 0; i &lt; assets.length; i++) {
+        assets[i].docType = 'asset';
+        const assetId = 'ASSET' + String(i + 1).padStart(3, '0');
+        await ctx.stub.putState(assetId, Buffer.from(JSON.stringify(assets[i])));
+    }
+}</pre>
+        <table>
+            <tr><th>Element</th><th>Responsibility</th><th>Why This Choice</th></tr>
+            <tr><td><code>async</code></td><td>Allows use of <code>await</code> for ledger operations</td><td>Fabric state operations are asynchronous because they interact with peer state storage.</td></tr>
+            <tr><td><code>ctx</code></td><td>Transaction context</td><td>Fabric passes it automatically. It gives access to <code>ctx.stub</code>.</td></tr>
+            <tr><td><code>ctx.stub</code></td><td>Fabric chaincode stub API</td><td>Used to read/write ledger state.</td></tr>
+            <tr><td><code>putState(key, value)</code></td><td>Writes data to world state</td><td>Fabric stores bytes, so JSON object must be converted to a Buffer.</td></tr>
+            <tr><td><code>JSON.stringify</code></td><td>Converts object to string</td><td>Ledger cannot directly store JavaScript objects.</td></tr>
+            <tr><td><code>Buffer.from</code></td><td>Converts string into bytes</td><td>Fabric state database stores byte arrays.</td></tr>
+            <tr><td><code>padStart(3, '0')</code></td><td>Makes IDs like <code>ASSET001</code></td><td>Matches assignment example and keeps IDs consistent.</td></tr>
+        </table>
+
+        <h3><code>queryAsset(ctx, assetId)</code></h3>
+        <p>This is search by unique ID. It directly reads one asset by key.</p>
+        <pre>async queryAsset(ctx, assetId) {
+    const assetAsBytes = await ctx.stub.getState(assetId);
+    if (!assetAsBytes || assetAsBytes.length === 0) {
+        throw new Error(`Asset ${assetId} does not exist`);
+    }
+    return assetAsBytes.toString();
+}</pre>
+        <p><code>getState</code> is used because the asset ID is the ledger key. This is more efficient than scanning all records.</p>
+        <p><strong>Alternative:</strong> We could search all assets and filter by ID, but direct key lookup is faster and cleaner.</p>
+
+        <h3><code>createAsset(ctx, assetId, deviceType, brand, purchaseYear, department, assignedTo)</code></h3>
+        <p>This creates a new asset. It first checks if the key already exists, then writes a new object to the ledger.</p>
+        <pre>const exists = await ctx.stub.getState(assetId);
+if (exists && exists.length &gt; 0) {
+    throw new Error(`Asset ${assetId} already exists`);
+}
+
+const asset = {
+    docType: 'asset',
+    device_type: deviceType,
+    brand,
+    purchase_year: purchaseYear,
+    department,
+    assigned_to: assignedTo,
+};</pre>
+        <table>
+            <tr><th>Part</th><th>Why It Exists</th></tr>
+            <tr><td>Duplicate check</td><td>Prevents overwriting an existing asset accidentally.</td></tr>
+            <tr><td><code>docType: 'asset'</code></td><td>Marks records as asset records. Useful if the ledger later stores multiple document types.</td></tr>
+            <tr><td>Function parameters in camelCase</td><td>JavaScript convention for variables.</td></tr>
+            <tr><td>Stored fields in snake_case</td><td>Matches the exact PDF requirement: <code>device_type</code>, <code>purchase_year</code>, <code>assigned_to</code>.</td></tr>
+        </table>
+
+        <h3><code>queryAllAssets(ctx)</code></h3>
+        <p>This reads all assets from the world state.</p>
+        <pre>for await (const { key, value } of ctx.stub.getStateByRange('', '')) {
+    const strValue = Buffer.from(value).toString('utf8');
+    const record = JSON.parse(strValue);
+    allResults.push({ Key: key, Record: record });
+}</pre>
+        <p><code>getStateByRange('', '')</code> means start from the beginning and go to the end of the key range. It returns an async iterator, so <code>for await</code> is used.</p>
+        <p><strong>Alternative:</strong> With CouchDB, rich queries could be used. For this beginner project, range scan plus filtering is simpler and reliable.</p>
+
+        <h3><code>updateAssignedTo(ctx, assetId, newAssignedTo)</code></h3>
+        <p>This updates only the <code>assigned_to</code> field. This matches the requirement: transfer an asset from one faculty/staff member to another.</p>
+        <pre>const assetAsBytes = await ctx.stub.getState(assetId);
+const asset = JSON.parse(assetAsBytes.toString());
+asset.assigned_to = newAssignedTo;
+await ctx.stub.putState(assetId, Buffer.from(JSON.stringify(asset)));</pre>
+        <p>We read the old object, change one property, and write it back. This preserves all other fields such as brand, department, and purchase year.</p>
+
+        <h3><code>queryByDepartment(ctx, departmentName)</code> And <code>queryByDeviceType(ctx, deviceType)</code></h3>
+        <p>These functions scan all records and return only matching assets.</p>
+        <pre>if (record && record.docType === 'asset' && record.department === departmentName) {
+    allResults.push({ Key: key, Record: record });
+}</pre>
+        <pre>if (record && record.docType === 'asset' && record.device_type === deviceType) {
+    allResults.push({ Key: key, Record: record });
+}</pre>
+        <p><strong>Why exact match?</strong> The assignment examples are exact values like <code>CSE</code> and <code>Projector</code>. Exact match avoids returning wrong results.</p>
+        <p><strong>Alternative:</strong> Case-insensitive search could be added by comparing <code>toLowerCase()</code>, but exact matching is simpler for controlled demo values.</p>
+    </section>
+
+    <section class="page-break">
+        <h2>5. Chaincode Entry File: <code>chaincode-javascript/index.js</code></h2>
+        <pre>const fabcar = require('./lib/fabcar');
+
+module.exports.Fabcar = fabcar;
+module.exports.contracts = [fabcar];</pre>
+        <p>This file exposes the contract to Fabric. Fabric needs to know which contract classes are available in the chaincode package. <code>contracts = [fabcar]</code> registers the contract.</p>
+
+        <h2>6. Chaincode Package File: <code>chaincode-javascript/package.json</code></h2>
+        <p>This file declares dependencies and scripts for the JavaScript chaincode.</p>
+        <table>
+            <tr><th>Item</th><th>Meaning</th></tr>
+            <tr><td><code>fabric-contract-api</code></td><td>High-level API for writing Fabric contracts.</td></tr>
+            <tr><td><code>fabric-shim</code></td><td>Lower-level chaincode interface used by Fabric Node chaincode runtime.</td></tr>
+            <tr><td><code>start</code></td><td>Runs <code>fabric-chaincode-node start</code>, used by Fabric container runtime.</td></tr>
+            <tr><td><code>lint</code></td><td>Checks code style and catches common errors.</td></tr>
+            <tr><td><code>test</code></td><td>Runs unit tests with coverage.</td></tr>
+        </table>
+
+        <h2>7. Chaincode Tests: <code>chaincode-javascript/test/fabcar.js</code></h2>
+        <p>The test file uses a mock Fabric stub to test chaincode logic without starting Docker. It verifies the required behavior:</p>
+        <ul>
+            <li>Ledger initializes with the correct schema.</li>
+            <li>New asset creation works.</li>
+            <li>Duplicate asset IDs are rejected.</li>
+            <li><code>assigned_to</code> updates correctly.</li>
+            <li>Department search works.</li>
+            <li>Device type search works.</li>
+            <li>Missing asset IDs throw clear errors.</li>
+        </ul>
+        <p>The tests achieved 100% coverage during validation.</p>
+    </section>
+
+    <section>
+        <h2>8. Backend Architecture: MVC Pattern</h2>
+        <p>MVC means Model-View-Controller. It separates responsibilities so the project is easier to explain and maintain.</p>
+        <table>
+            <tr><th>MVC Part</th><th>Files In This Project</th><th>Responsibility</th></tr>
+            <tr><td>Model</td><td><code>models/fabricGateway.js</code>, <code>models/assetsModel.js</code></td><td>Deals with Fabric connection and chaincode transactions.</td></tr>
+            <tr><td>Controller</td><td><code>controllers/assetsController.js</code></td><td>Handles API request/response logic.</td></tr>
+            <tr><td>View</td><td><code>fabcar-client/index.html</code>, <code>styles.css</code></td><td>User interface displayed in browser.</td></tr>
+            <tr><td>Routes</td><td><code>routes/assetsRoutes.js</code></td><td>Maps URL endpoints to controller functions.</td></tr>
+        </table>
+
+        <h3>Why MVC Is Useful</h3>
+        <ul>
+            <li>The frontend does not directly talk to blockchain.</li>
+            <li>The controller does not contain blockchain connection details.</li>
+            <li>The model can be tested or changed without changing routes.</li>
+            <li>The code is easier to explain in viva.</li>
+        </ul>
+    </section>
+
+    <section class="page-break">
+        <h2>9. Backend Entry File: <code>api-server/index.js</code></h2>
+        <pre>const express = require('express');
+const cors = require('cors');
+const bodyParser = require('body-parser');
+const assetsRoutes = require('./routes/assetsRoutes');
+
+const app = express();
+
+app.use(cors());
+app.options('*', cors());
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use('/', assetsRoutes);
+
+app.listen(3000, () =&gt; console.log('Asset Management API running at port 3000'));</pre>
+        <table>
+            <tr><th>Element</th><th>Meaning</th><th>Why Used</th><th>Alternative</th></tr>
+            <tr><td><code>express</code></td><td>Node.js web framework</td><td>Creates REST API endpoints easily</td><td>Could use raw Node HTTP module, but that is more verbose</td></tr>
+            <tr><td><code>cors</code></td><td>Allows browser frontend to call backend</td><td>Frontend runs on port 5500 and backend on 3000, so CORS is needed</td><td>Could serve frontend from same Express app to avoid CORS</td></tr>
+            <tr><td><code>bodyParser</code></td><td>Parses POST request body</td><td>Forms send data that must become <code>req.body</code></td><td>Modern Express has built-in parsers, but body-parser is common in older FabCar labs</td></tr>
+            <tr><td><code>app.use('/', assetsRoutes)</code></td><td>Mounts route file</td><td>Keeps routing separate from server setup</td><td>Could define routes directly here, but that is less MVC-like</td></tr>
+            <tr><td><code>listen(3000)</code></td><td>Starts API server</td><td>Frontend calls <code>http://localhost:3000</code></td><td>Could use environment variable <code>PORT</code> for deployment flexibility</td></tr>
+        </table>
+
+        <h2>10. Routes: <code>api-server/routes/assetsRoutes.js</code></h2>
+        <pre>router.get('/get-asset', assetsController.getAssets);
+router.post('/create', assetsController.createAsset);
+router.post('/update', assetsController.updateAssignedTo);</pre>
+        <p>Routes define which controller function should run for each URL.</p>
+        <table>
+            <tr><th>Route</th><th>HTTP Method</th><th>Controller</th><th>Purpose</th></tr>
+            <tr><td><code>/get-asset</code></td><td>GET</td><td><code>getAssets</code></td><td>Read all or search by query parameter.</td></tr>
+            <tr><td><code>/create</code></td><td>POST</td><td><code>createAsset</code></td><td>Create new asset.</td></tr>
+            <tr><td><code>/update</code></td><td>POST</td><td><code>updateAssignedTo</code></td><td>Update assigned person.</td></tr>
+        </table>
+        <p><strong>Why GET for reads?</strong> GET is standard for retrieving data. <strong>Why POST for create/update?</strong> POST is used when data changes on the server or ledger.</p>
+    </section>
+
+    <section>
+        <h2>11. Controller: <code>api-server/controllers/assetsController.js</code></h2>
+        <p>The controller receives Express requests and sends Express responses. It does not directly know how Fabric works; it calls the model.</p>
+        <pre>async function getAssets(req, res) {
+    try {
+        const result = await assetsModel.findAssets(req.query);
+        const parsedData = JSON.parse(result.toString());
+        ...
+        res.send(parsedData);
+    } catch (error) {
+        sendFailure(res, 500, 'FAILED TO GET DATA', error);
+    }
+}</pre>
+        <table>
+            <tr><th>Element</th><th>Meaning</th></tr>
+            <tr><td><code>req</code></td><td>Request object. Contains query string, body, headers, etc.</td></tr>
+            <tr><td><code>res</code></td><td>Response object. Used to send JSON back to browser.</td></tr>
+            <tr><td><code>req.query</code></td><td>Data from URL query, for example <code>?department=CSE</code>.</td></tr>
+            <tr><td><code>req.body</code></td><td>Data from POST form, for example asset fields.</td></tr>
+            <tr><td><code>try/catch</code></td><td>Prevents server crash and returns useful JSON error.</td></tr>
+            <tr><td><code>JSON.parse(result.toString())</code></td><td>Fabric returns bytes/string; frontend needs JSON.</td></tr>
+        </table>
+
+        <h3>Why Single Asset Is Wrapped In An Array</h3>
+        <p>The frontend table expects a list. Search by ID returns one record, so the controller wraps it like this:</p>
+        <pre>[{ Key: 'ASSET001', Record: parsedData }]</pre>
+        <p>This keeps frontend rendering simple because all API responses have the same list shape.</p>
+    </section>
+
+    <section class="page-break">
+        <h2>12. Model: <code>api-server/models/fabricGateway.js</code></h2>
+        <p>This file centralizes the Fabric Gateway connection. Without this file, every API operation would repeat the same wallet and gateway setup code.</p>
+        <pre>const ccpPath = path.resolve(
+    __dirname, '..', '..', '..', 'test-network',
+    'organizations', 'peerOrganizations', 'org1.example.com',
+    'connection-org1.json'
+);
+const ccp = JSON.parse(fs.readFileSync(ccpPath, 'utf8'));</pre>
+        <table>
+            <tr><th>Element</th><th>Responsibility</th><th>Why Used</th></tr>
+            <tr><td><code>ccpPath</code></td><td>Path to connection profile</td><td>Tells app how to connect to Org1 peer and CA.</td></tr>
+            <tr><td><code>fs.readFileSync</code></td><td>Reads connection JSON file</td><td>Simple one-time config read before connecting.</td></tr>
+            <tr><td><code>Wallets.newFileSystemWallet</code></td><td>Loads identities from local wallet folder</td><td>Fabric needs certificates to identify the app user.</td></tr>
+            <tr><td><code>wallet.get('appUser')</code></td><td>Finds app user's identity</td><td>All transactions are submitted as <code>appUser</code>.</td></tr>
+            <tr><td><code>Gateway</code></td><td>Fabric client connection object</td><td>Connects API to channel and contract.</td></tr>
+            <tr><td><code>getNetwork('mychannel')</code></td><td>Gets channel</td><td>All project chaincode is deployed on <code>mychannel</code>.</td></tr>
+            <tr><td><code>getContract('fabcar')</code></td><td>Gets deployed chaincode contract</td><td>Allows API to call functions like <code>queryAllAssets</code>.</td></tr>
+        </table>
+
+        <h3>Why <code>finally</code> Disconnects Gateway</h3>
+        <pre>try {
+    ...
+    return await callback(contract);
+} finally {
+    gateway.disconnect();
+}</pre>
+        <p><code>finally</code> runs even if an error happens. This prevents leaving unused Fabric network connections open.</p>
+
+        <h2>13. Model: <code>api-server/models/assetsModel.js</code></h2>
+        <p>This file decides which chaincode transaction to call.</p>
+
+        <h3><code>firstValue(params, names)</code></h3>
+        <p>This helper checks multiple possible parameter names. For example, it accepts both <code>device_type</code> and <code>deviceType</code>.</p>
+        <pre>const deviceType = firstValue(queryData, ['device_type', 'deviceType']);</pre>
+        <p><strong>Why?</strong> The final UI uses <code>device_type</code> to match the PDF, but this compatibility makes the API more forgiving.</p>
+
+        <h3><code>requiredValue(params, names, label)</code></h3>
+        <p>This helper validates that required form fields exist.</p>
+        <pre>if (!value) {
+    throw new Error(`${label} is required`);
+}</pre>
+        <p>Without validation, missing values could become empty ledger fields.</p>
+
+        <h3><code>findAssets(queryData)</code></h3>
+        <pre>if (key) {
+    return contract.evaluateTransaction('queryAsset', key);
+}
+if (department) {
+    return contract.evaluateTransaction('queryByDepartment', department);
+}
+if (deviceType) {
+    return contract.evaluateTransaction('queryByDeviceType', deviceType);
+}
+return contract.evaluateTransaction('queryAllAssets');</pre>
+        <p><code>evaluateTransaction</code> is used for reads because it does not change ledger state.</p>
+
+        <h3><code>createAsset(params)</code> And <code>updateAssignedTo(params)</code></h3>
+        <pre>return contract.submitTransaction(
+    'createAsset',
+    key,
+    deviceType,
+    brand,
+    purchaseYear,
+    department,
+    assignedTo
+);</pre>
+        <p><code>submitTransaction</code> is used for writes because Fabric must endorse, order, and commit state changes.</p>
+        <table>
+            <tr><th>Fabric Method</th><th>Used For</th><th>Example</th></tr>
+            <tr><td><code>evaluateTransaction</code></td><td>Read-only queries</td><td>Get all assets, search by ID</td></tr>
+            <tr><td><code>submitTransaction</code></td><td>Ledger-changing transactions</td><td>Create asset, update assigned_to</td></tr>
+        </table>
+    </section>
+
+    <section>
+        <h2>14. Legacy Compatibility Files</h2>
+        <p>The original lab used files named <code>query.js</code>, <code>createCar.js</code>, and <code>changeOwner.js</code>. They were kept so the project still looks familiar to the FabCar lab, but internally they now call the MVC model.</p>
+        <table>
+            <tr><th>File</th><th>Current Responsibility</th></tr>
+            <tr><td><code>query.js</code></td><td>Legacy wrapper that calls <code>assetsModel.findAssets</code>.</td></tr>
+            <tr><td><code>createCar.js</code></td><td>Legacy wrapper that calls <code>assetsModel.createAsset</code>.</td></tr>
+            <tr><td><code>changeOwner.js</code></td><td>Legacy wrapper that calls <code>assetsModel.updateAssignedTo</code>.</td></tr>
+        </table>
+        <p><strong>Why not delete them?</strong> The class lab was based on FabCar. Keeping these files avoids confusion and preserves compatibility with old lab naming.</p>
+    </section>
+
+    <section class="page-break">
+        <h2>15. Identity Files: <code>enrollAdmin.js</code> And <code>registerUser.js</code></h2>
+        <p>The assignment specifically said not to change wallet, admin, user configuration, <code>enrollAdmin.js</code>, or <code>registerUser.js</code>. These files were kept as-is.</p>
+
+        <h3><code>enrollAdmin.js</code></h3>
+        <p>This enrolls the CA admin identity and stores it in the local wallet.</p>
+        <ol>
+            <li>Loads Org1 connection profile.</li>
+            <li>Connects to Fabric CA.</li>
+            <li>Checks if admin already exists in wallet.</li>
+            <li>Enrolls admin using <code>admin</code> and <code>adminpw</code>.</li>
+            <li>Stores the certificate and private key in wallet.</li>
+        </ol>
+
+        <h3><code>registerUser.js</code></h3>
+        <p>This registers and enrolls <code>appUser</code>, the identity used by the API server.</p>
+        <ol>
+            <li>Loads Org1 connection profile.</li>
+            <li>Loads wallet.</li>
+            <li>Checks admin exists.</li>
+            <li>Uses admin to register <code>appUser</code>.</li>
+            <li>Enrolls <code>appUser</code>.</li>
+            <li>Stores <code>appUser</code> in wallet.</li>
+        </ol>
+
+        <div class="box">
+            <strong>Viva answer:</strong> The API does not access Fabric anonymously. It uses the <code>appUser</code> identity from the wallet. That identity belongs to Org1MSP and signs transactions.
+        </div>
+    </section>
+
+    <section>
+        <h2>16. Frontend: <code>fabcar-client/index.html</code></h2>
+        <p>The frontend is a single HTML page with JavaScript. It provides three main user areas: view/search, create, and update.</p>
+
+        <h3>API Base</h3>
+        <pre>const API_BASE = 'http://localhost:3000';</pre>
+        <p>This tells the frontend where the backend API is running. The frontend itself runs at <code>http://localhost:5500</code>.</p>
+
+        <h3>Read And Search UI</h3>
+        <pre>&lt;select id="search-mode"&gt;
+    &lt;option value="key"&gt;Search by Asset ID&lt;/option&gt;
+    &lt;option value="department"&gt;Search by Department&lt;/option&gt;
+    &lt;option value="device_type"&gt;Search by Device Type&lt;/option&gt;
+&lt;/select&gt;</pre>
+        <p>The selected value becomes the query parameter name. For example, selecting device type and typing <code>Projector</code> creates:</p>
+        <pre>http://localhost:3000/get-asset?device_type=Projector</pre>
+
+        <h3>Create Form</h3>
+        <pre>&lt;input name="key" required /&gt;
+&lt;input name="device_type" required /&gt;
+&lt;input name="brand" required /&gt;
+&lt;input name="purchase_year" required /&gt;
+&lt;input name="department" required /&gt;
+&lt;input name="assigned_to" required /&gt;</pre>
+        <p>The <code>name</code> attributes are important. They become keys in the POST body sent to the backend.</p>
+
+        <h3>Submitting Create Form</h3>
+        <pre>const bodyParam = new URLSearchParams(new FormData(createForm));
+
+fetch(`${API_BASE}/create`, {
+    method: 'POST',
+    body: bodyParam
+})</pre>
+        <table>
+            <tr><th>Element</th><th>Meaning</th></tr>
+            <tr><td><code>FormData</code></td><td>Collects form fields automatically.</td></tr>
+            <tr><td><code>URLSearchParams</code></td><td>Encodes form data like normal HTML form submission.</td></tr>
+            <tr><td><code>fetch</code></td><td>Browser API for making HTTP requests.</td></tr>
+        </table>
+
+        <h3>Rendering The Table</h3>
+        <pre>parsedRes.forEach(item =&gt; {
+    const r = item.Record || {};
+    table += `
+        &lt;tr&gt;
+            &lt;td&gt;${item.Key}&lt;/td&gt;
+            &lt;td&gt;${r.device_type || '-'}&lt;/td&gt;
+            &lt;td&gt;${r.brand || '-'}&lt;/td&gt;
+            &lt;td&gt;${r.purchase_year || '-'}&lt;/td&gt;
+            &lt;td&gt;${r.department || '-'}&lt;/td&gt;
+            &lt;td&gt;${r.assigned_to || '-'}&lt;/td&gt;
+        &lt;/tr&gt;`;
+});</pre>
+        <p>The API returns an array of objects like <code>{ Key, Record }</code>. The frontend loops over that array and creates table rows.</p>
+
+        <h2>17. Frontend Styling: <code>fabcar-client/styles.css</code></h2>
+        <p>The CSS controls page layout, forms, buttons, and the result table.</p>
+        <table>
+            <tr><th>CSS Selector</th><th>Purpose</th></tr>
+            <tr><td><code>body</code></td><td>Sets font, background, spacing.</td></tr>
+            <tr><td><code>.form-container</code></td><td>Creates white panels for UI sections.</td></tr>
+            <tr><td><code>.primary-btn</code></td><td>Styles main action buttons blue.</td></tr>
+            <tr><td><code>.asset-table</code></td><td>Styles the result table.</td></tr>
+            <tr><td><code>.dept-badge</code></td><td>Shows department as a small label.</td></tr>
+            <tr><td><code>tr[data-dept="CSE"]</code></td><td>Applies department-specific badge colors.</td></tr>
+        </table>
+    </section>
+
+    <section class="page-break">
+        <h2>18. Shell Scripts</h2>
+
+        <h3><code>startFabric.sh</code></h3>
+        <p>This script automates the Fabric setup.</p>
+        <ol>
+            <li>Chooses chaincode language: JavaScript in this project.</li>
+            <li>Clears old API wallet identities.</li>
+            <li>Moves into <code>../test-network</code>.</li>
+            <li>Runs <code>network.sh down</code> to clean old network state.</li>
+            <li>Runs <code>network.sh up createChannel -ca -s couchdb</code>.</li>
+            <li>Deploys chaincode named <code>fabcar</code>.</li>
+            <li>Calls <code>initLedger</code> during deployment.</li>
+        </ol>
+        <p><strong>Why CouchDB?</strong> CouchDB is useful for JSON document world state. This project stores assets as JSON objects.</p>
+
+        <h3><code>networkDown.sh</code></h3>
+        <p>This shuts down the Fabric test network and clears wallet files. Use it after the demo is finished.</p>
+        <pre>cd /home/treyan07/fabric-lab/fabric-samples/fabcar
+./networkDown.sh</pre>
+    </section>
+
+    <section>
+        <h2>19. Live Demo Commands And URLs</h2>
+        <h3>Run Network And App</h3>
+        <pre>cd /home/treyan07/fabric-lab/fabric-samples/fabcar
+./startFabric.sh javascript
+
+cd api-server
+node enrollAdmin.js
+node registerUser.js
+npm start
+
+cd ../fabcar-client
+python3 -m http.server 5500</pre>
+
+        <h3>Open In Browser</h3>
+        <pre>http://localhost:5500</pre>
+
+        <h3>Backend API</h3>
+        <pre>http://localhost:3000/get-asset</pre>
+
+        <h3>API Examples</h3>
+        <table>
+            <tr><th>Action</th><th>Example</th></tr>
+            <tr><td>Read all</td><td><code>GET /get-asset</code></td></tr>
+            <tr><td>Search by ID</td><td><code>GET /get-asset?key=ASSET001</code></td></tr>
+            <tr><td>Search by department</td><td><code>GET /get-asset?department=CSE</code></td></tr>
+            <tr><td>Search by device type</td><td><code>GET /get-asset?device_type=Projector</code></td></tr>
+            <tr><td>Create</td><td><code>POST /create</code> with asset fields</td></tr>
+            <tr><td>Update</td><td><code>POST /update</code> with <code>key</code> and <code>assigned_to</code></td></tr>
+        </table>
+    </section>
+
+    <section class="page-break">
+        <h2>20. Important Concepts For Viva</h2>
+        <table>
+            <tr><th>Question</th><th>Strong Answer</th></tr>
+            <tr><td>Why not Solidity?</td><td>This is Hyperledger Fabric, not Ethereum. Fabric uses chaincode. We wrote chaincode in JavaScript using <code>fabric-contract-api</code>.</td></tr>
+            <tr><td>What is chaincode?</td><td>Chaincode is Fabric's smart contract logic. It defines rules for reading and writing ledger state.</td></tr>
+            <tr><td>What is world state?</td><td>The current latest data for each key. In this project, keys like <code>ASSET001</code> map to current asset objects.</td></tr>
+            <tr><td>What is ledger?</td><td>The ledger includes immutable transaction history plus world state.</td></tr>
+            <tr><td>What is endorsement?</td><td>Peers simulate and sign a transaction result. The policy here allows endorsement by Org1 or Org2 peer.</td></tr>
+            <tr><td>What is ordering?</td><td>The orderer sequences endorsed transactions into blocks.</td></tr>
+            <tr><td>Why use wallet?</td><td>The API must sign transactions with a Fabric identity. The wallet stores certificates and private keys.</td></tr>
+            <tr><td>Why use Express API?</td><td>Browsers should not directly handle Fabric certificates. The backend safely bridges frontend requests to Fabric Gateway.</td></tr>
+            <tr><td>Why MVC?</td><td>It separates routing, business/API logic, Fabric data access, and frontend view.</td></tr>
+            <tr><td>Difference between evaluate and submit?</td><td><code>evaluateTransaction</code> is for reads. <code>submitTransaction</code> changes ledger state and goes through endorsement/order/commit.</td></tr>
+        </table>
+
+        <h2>21. Design Decisions And Alternatives</h2>
+        <table>
+            <tr><th>Decision</th><th>Why We Used It</th><th>Alternative</th></tr>
+            <tr><td>JavaScript chaincode</td><td>Matches FabCar lab and Node.js API stack.</td><td>Go or TypeScript chaincode.</td></tr>
+            <tr><td>String asset IDs</td><td>IDs contain letters and leading zeroes.</td><td>Numeric IDs, but this would not preserve <code>ASSET001</code> style.</td></tr>
+            <tr><td>Snake_case ledger fields</td><td>Matches PDF exactly.</td><td>CamelCase, but that risks mismatch with requirement wording.</td></tr>
+            <tr><td>Range scan for filters</td><td>Simple and understandable for small demo dataset.</td><td>CouchDB rich queries and indexes for large production data.</td></tr>
+            <tr><td>Express backend</td><td>Simple REST API and common with Node.js.</td><td>NestJS, Fastify, or direct Fabric SDK CLI.</td></tr>
+            <tr><td>Single HTML frontend</td><td>Easy to run and demonstrate.</td><td>React/Vue/Angular for larger apps.</td></tr>
+            <tr><td>Localhost ports 3000 and 5500</td><td>Simple development setup.</td><td>Docker Compose all services or one Express server serving frontend and API.</td></tr>
+        </table>
+    </section>
+
+    <section>
+        <h2>22. End-To-End Example</h2>
+        <h3>Create Asset</h3>
+        <ol>
+            <li>User fills create form with <code>ASSET011</code>, <code>Laptop</code>, <code>Dell</code>, etc.</li>
+            <li>Frontend sends <code>POST http://localhost:3000/create</code>.</li>
+            <li>Route <code>/create</code> calls <code>assetsController.createAsset</code>.</li>
+            <li>Controller calls <code>assetsModel.createAsset</code>.</li>
+            <li>Model calls <code>submitTransaction('createAsset', ...)</code>.</li>
+            <li>Chaincode checks duplicate ID.</li>
+            <li>Chaincode writes JSON asset to world state with <code>putState</code>.</li>
+            <li>Fabric commits transaction to ledger.</li>
+            <li>API returns <code>{"message":"Asset created successfully"}</code>.</li>
+            <li>Frontend refreshes asset table.</li>
+        </ol>
+
+        <h3>Search By Department</h3>
+        <ol>
+            <li>User selects department search and types <code>CSE</code>.</li>
+            <li>Frontend calls <code>/get-asset?department=CSE</code>.</li>
+            <li>Model chooses <code>queryByDepartment</code>.</li>
+            <li>Chaincode scans world state and returns records where <code>department === 'CSE'</code>.</li>
+            <li>Frontend displays matching rows.</li>
+        </ol>
+    </section>
+
+    <section class="page-break">
+        <h2>23. What To Say In Your Own Words</h2>
+        <div class="box">
+            <p><strong>Short project explanation:</strong></p>
+            <p>My project is a University IT Asset Management DApp built on Hyperledger Fabric. It tracks IT equipment such as laptops, monitors, printers, and projectors. Each asset has a unique ID and stores device type, brand, purchase year, department, and assigned person. I extended the FabCar lab into an asset tracking system.</p>
+            <p>The chaincode contains the ledger logic. The backend API follows MVC: routes map URLs, controllers handle HTTP request and response, and models connect to Fabric Gateway and call chaincode. The frontend is a browser interface that allows users to create assets, view all assets, update assigned person, and search by ID, department, or device type.</p>
+        </div>
+
+        <h2>24. Final Validation Summary</h2>
+        <table>
+            <tr><th>Validation</th><th>Status</th></tr>
+            <tr><td>Fabric network started</td><td>Passed</td></tr>
+            <tr><td>Channel <code>mychannel</code> created</td><td>Passed</td></tr>
+            <tr><td>Chaincode <code>fabcar</code> deployed</td><td>Passed</td></tr>
+            <tr><td><code>initLedger</code> invoked</td><td>Passed</td></tr>
+            <tr><td>Admin enrolled</td><td>Passed</td></tr>
+            <tr><td><code>appUser</code> registered and enrolled</td><td>Passed</td></tr>
+            <tr><td>Read all endpoint</td><td>Passed</td></tr>
+            <tr><td>Search by ID</td><td>Passed</td></tr>
+            <tr><td>Search by department</td><td>Passed</td></tr>
+            <tr><td>Search by device type</td><td>Passed</td></tr>
+            <tr><td>Create asset</td><td>Passed</td></tr>
+            <tr><td>Update assigned_to</td><td>Passed</td></tr>
+            <tr><td>Frontend server</td><td>Passed</td></tr>
+        </table>
+
+        <div class="box warning">
+            <strong>Demo reminder:</strong> Keep Docker containers, API server, and frontend server running while showing the project. After the demo, run <code>./networkDown.sh</code> from the <code>fabcar</code> folder to shut down Fabric cleanly.
+        </div>
+    </section>
+</body>
+</html>

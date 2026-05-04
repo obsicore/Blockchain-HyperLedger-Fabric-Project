@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="./styles.css">
+
+    <title>University IT Asset Management System</title>
+</head>
+<body>
+    <div class="text-center">
+        <h1>University IT Asset Management System</h1>
+        <p class="subtitle">Built on Hyperledger Fabric</p>
+    </div>
+
+    <!-- ============== READ / SEARCH SECTION ============== -->
+    <div class="text-center form-container">
+        <h3>View &amp; Search Assets</h3>
+
+        <div class="search-bar">
+            <button onclick="getAll()" class="primary-btn">Get All Assets</button>
+            <span class="separator">|</span>
+
+            <select id="search-mode">
+                <option value="key">Search by Asset ID</option>
+                <option value="department">Search by Department</option>
+                <option value="device_type">Search by Device Type</option>
+            </select>
+            <input id="search-input" type="text" placeholder="Enter search value..." />
+            <button onclick="search()">Search</button>
+        </div>
+
+        <div id="result-info"></div>
+        <div id="show-asset"></div>
+    </div>
+
+    <!-- ============== CREATE SECTION ============== -->
+    <div class="text-center form-container">
+        <h3>Create New Asset</h3>
+        <form id="createForm" name="createAsset">
+            <div>
+                <label>Asset ID</label>
+                <input name="key" placeholder="e.g. ASSET011" required />
+            </div>
+            <div>
+                <label>Device Type</label>
+                <input name="device_type" placeholder="e.g. Laptop, Projector, Monitor" required />
+            </div>
+            <div>
+                <label>Brand</label>
+                <input name="brand" placeholder="e.g. Dell" required />
+            </div>
+            <div>
+                <label>Purchase Year</label>
+                <input name="purchase_year" placeholder="e.g. 2024" required />
+            </div>
+            <div>
+                <label>Department</label>
+                <input name="department" placeholder="e.g. CSE" required />
+            </div>
+            <div>
+                <label>Assigned To</label>
+                <input name="assigned_to" placeholder="e.g. Dr. Rahman" required />
+            </div>
+            <div>
+                <button type="submit" class="primary-btn">Create Asset</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ============== UPDATE SECTION ============== -->
+    <div class="text-center form-container">
+        <h3>Update Asset Assignment</h3>
+        <form id="updateForm" name="updateAssignedTo">
+            <div>
+                <label>Asset ID</label>
+                <input name="key" placeholder="e.g. ASSET001" required />
+            </div>
+            <div>
+                <label>New Assignee</label>
+                <input name="assigned_to" placeholder="Name of new faculty/staff" required />
+            </div>
+            <div>
+                <button type="submit" class="primary-btn">Update Assignee</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+
+        // ==================== CREATE ASSET ====================
+        const createForm = document.getElementById('createForm');
+        createForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const bodyParam = new URLSearchParams(new FormData(createForm));
+
+            fetch(`${API_BASE}/create`, {
+                method: 'POST',
+                body: bodyParam
+            })
+            .then(res => res.json())
+            .then(parsedRes => {
+                alert(parsedRes.message || parsedRes.error || 'Done');
+                createForm.reset();
+                getAll();   // refresh the list to show the new asset
+            })
+            .catch(err => {
+                alert('Failed to create asset');
+                console.error({ err });
+            });
+        });
+
+        // ==================== UPDATE ASSIGNED TO ====================
+        const updateForm = document.getElementById('updateForm');
+        updateForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const bodyParam = new URLSearchParams(new FormData(updateForm));
+
+            fetch(`${API_BASE}/update`, {
+                method: 'POST',
+                body: bodyParam
+            })
+            .then(res => {
+                if (res.status !== 200) {
+                    alert('Unable to update');
+                    return;
+                }
+                return res.json();
+            })
+            .then(parsedRes => {
+                if (!parsedRes) return;
+                alert(parsedRes.message || parsedRes.error || 'Done');
+                updateForm.reset();
+                getAll();
+            })
+            .catch(err => {
+                alert(err.message);
+                console.error({ err });
+            });
+        });
+
+        // ==================== SEARCH ====================
+        function search() {
+            const mode  = document.getElementById('search-mode').value;
+            const value = document.getElementById('search-input').value.trim();
+
+            if (!value) {
+                alert('Please enter a search value');
+                return;
+            }
+
+            // Build the right query string for the chosen mode
+            const url = `${API_BASE}/get-asset?${mode}=${encodeURIComponent(value)}`;
+            fetchAndRender(url, `Filtered by ${mode} = "${value}"`);
+        }
+
+        // ==================== GET ALL ====================
+        function getAll() {
+            fetchAndRender(`${API_BASE}/get-asset`, 'All registered assets');
+        }
+
+        // ==================== SHARED RENDERER ====================
+        function fetchAndRender(url, headerText) {
+            fetch(url)
+                .then(res => res.json())
+                .then(parsedRes => {
+                    const container = document.getElementById('show-asset');
+                    const infoBar   = document.getElementById('result-info');
+
+                    container.innerHTML = '';
+                    infoBar.innerHTML   = '';
+
+                    if (!Array.isArray(parsedRes) || parsedRes.length === 0) {
+                        infoBar.innerHTML = `<p class="info-no-results">No assets found.</p>`;
+                        return;
+                    }
+
+                    infoBar.innerHTML = `<p class="info-banner">${headerText} — <strong>${parsedRes.length}</strong> result(s)</p>`;
+
+                    let table = `
+                        <table class="asset-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset ID</th>
+                                    <th>Device Type</th>
+                                    <th>Brand</th>
+                                    <th>Year</th>
+                                    <th>Department</th>
+                                    <th>Assigned To</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+
+                    parsedRes.forEach(item => {
+                        const r = item.Record || {};
+                        table += `
+                            <tr data-dept="${r.department || ''}">
+                                <td><strong>${item.Key}</strong></td>
+                                <td>${r.device_type || r.deviceType || '-'}</td>
+                                <td>${r.brand || '-'}</td>
+                                <td>${r.purchase_year || r.purchaseYear || '-'}</td>
+                                <td><span class="dept-badge">${r.department || '-'}</span></td>
+                                <td>${r.assigned_to || r.assignedTo || '-'}</td>
+                            </tr>
+                        `;
+                    });
+
+                    table += `</tbody></table>`;
+                    container.innerHTML = table;
+                })
+                .catch(err => {
+                    alert('Operation failed');
+                    console.error({ err });
+                });
+        }
+
+        // ==================== ON LOAD ====================
+        // Auto-load all assets when the page opens
+        window.addEventListener('DOMContentLoaded', getAll);
+    </script>
+</body>
+</html>
