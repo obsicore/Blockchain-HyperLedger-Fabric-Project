@@ -142,14 +142,16 @@
         <h1>University IT Asset Management System</h1>
         <p class="subtitle">Full project explanation from beginner concepts to code-level understanding</p>
         <p><strong>Technology:</strong> Hyperledger Fabric, JavaScript chaincode, Node.js, Express.js, HTML/CSS frontend</p>
-        <p><strong>Project folder used for final running demo:</strong><br>
-            <code>/home/treyan07/fabric-lab/fabric-samples/fabcar</code>
-        </p>
-        <p><strong>Original corrected project folder:</strong><br>
+        <p><strong>Final self-contained project folder used for running demo:</strong><br>
             <code>/home/treyan07/Desktop/AssetManagement./fabcar</code>
         </p>
+        <p><strong>Supporting Fabric runtime folders now kept in the same project root:</strong><br>
+            <code>/home/treyan07/Desktop/AssetManagement./test-network</code>,
+            <code>/home/treyan07/Desktop/AssetManagement./bin</code>, and
+            <code>/home/treyan07/Desktop/AssetManagement./config</code>
+        </p>
         <div class="box success">
-            <strong>Current status:</strong> The Fabric network, chaincode deployment, API wallet enrollment, backend server, frontend server, read, create, update, and search features were tested successfully.
+            <strong>Current status:</strong> The project no longer depends on an external <code>fabric-samples</code> demo folder. The Fabric network, chaincode deployment, API wallet enrollment, backend server, read endpoint, create, update, and search features were tested successfully from the local <code>AssetManagement.</code> directory.
         </div>
     </section>
 
@@ -222,37 +224,59 @@
 
     <section class="page-break">
         <h2>3. Project Folder Structure</h2>
-        <pre>fabcar/
-  startFabric.sh
-  networkDown.sh
-  PROJECT_README.md
-  README.md
-  chaincode-javascript/
-    index.js
-    package.json
-    lib/fabcar.js
-    test/fabcar.js
-  api-server/
-    index.js
-    enrollAdmin.js
-    registerUser.js
-    query.js
-    createCar.js
-    changeOwner.js
-    models/
-      fabricGateway.js
-      assetsModel.js
-    controllers/
-      assetsController.js
-    routes/
-      assetsRoutes.js
-  fabcar-client/
-    index.html
-    styles.css</pre>
+        <pre>AssetManagement./
+  bin/
+    peer
+    configtxgen
+    fabric-ca-client
+    ...
+  config/
+    configtx.yaml
+    core.yaml
+    orderer.yaml
+  test-network/
+    network.sh
+    organizations/
+    compose/
+    scripts/
+    configtx/
+  fabcar/
+    startFabric.sh
+    networkDown.sh
+    PROJECT_README.md
+    README.md
+    chaincode-javascript/
+      index.js
+      package.json
+      lib/fabcar.js
+      test/fabcar.js
+    api-server/
+      index.js
+      enrollAdmin.js
+      registerUser.js
+      query.js
+      createCar.js
+      changeOwner.js
+      models/
+        fabricGateway.js
+        assetsModel.js
+      controllers/
+        assetsController.js
+      routes/
+        assetsRoutes.js
+    fabcar-client/
+      index.html
+      styles.css</pre>
+
+        <h3>Why These Root Folders Are Needed</h3>
+        <p>The original FabCar scripts expect <code>fabcar</code> to sit beside <code>test-network</code>, while <code>test-network</code> expects Fabric binaries and configuration in sibling folders named <code>bin</code> and <code>config</code>. To make the project run fully from <code>/home/treyan07/Desktop/AssetManagement.</code>, those folders were copied into this project root.</p>
 
         <h3>High-Level Responsibility</h3>
         <table>
             <tr><th>Folder/File</th><th>Responsibility</th></tr>
+            <tr><td><code>bin</code></td><td>Fabric command-line binaries such as <code>peer</code>, <code>configtxgen</code>, and <code>fabric-ca-client</code>.</td></tr>
+            <tr><td><code>config</code></td><td>Fabric configuration files read by the binaries.</td></tr>
+            <tr><td><code>test-network</code></td><td>Local Fabric test network used by <code>startFabric.sh</code>.</td></tr>
             <tr><td><code>chaincode-javascript/lib/fabcar.js</code></td><td>The blockchain smart contract logic. This is the most important file for ledger behavior.</td></tr>
             <tr><td><code>api-server</code></td><td>Backend REST API. It connects normal web requests to Fabric transactions.</td></tr>
             <tr><td><code>fabcar-client</code></td><td>Frontend web page used by the user.</td></tr>
@@ -697,14 +721,14 @@ fetch(`${API_BASE}/create`, {
 
         <h3><code>networkDown.sh</code></h3>
         <p>This shuts down the Fabric test network and clears wallet files. Use it after the demo is finished.</p>
-        <pre>cd /home/treyan07/fabric-lab/fabric-samples/fabcar
+        <pre>cd /home/treyan07/Desktop/AssetManagement./fabcar
 ./networkDown.sh</pre>
     </section>
 
     <section>
         <h2>19. Live Demo Commands And URLs</h2>
         <h3>Run Network And App</h3>
-        <pre>cd /home/treyan07/fabric-lab/fabric-samples/fabcar
+        <pre>cd /home/treyan07/Desktop/AssetManagement./fabcar
 ./startFabric.sh javascript
 
 cd api-server
@@ -714,6 +738,10 @@ npm start
 
 cd ../fabcar-client
 python3 -m http.server 5500</pre>
+
+        <div class="box success">
+            <strong>Verified local run:</strong> <code>./startFabric.sh javascript</code> was executed from <code>/home/treyan07/Desktop/AssetManagement./fabcar</code>. The script entered <code>../test-network</code>, created <code>mychannel</code>, deployed <code>fabcar</code>, and invoked <code>initLedger</code> successfully.
+        </div>
 
         <h3>Open In Browser</h3>
         <pre>http://localhost:5500</pre>
@@ -799,13 +827,15 @@ python3 -m http.server 5500</pre>
         <h2>24. Final Validation Summary</h2>
         <table>
             <tr><th>Validation</th><th>Status</th></tr>
+            <tr><td>Project runs from <code>/home/treyan07/Desktop/AssetManagement./fabcar</code></td><td>Passed</td></tr>
+            <tr><td>Local sibling folders <code>test-network</code>, <code>bin</code>, and <code>config</code> available</td><td>Passed</td></tr>
             <tr><td>Fabric network started</td><td>Passed</td></tr>
             <tr><td>Channel <code>mychannel</code> created</td><td>Passed</td></tr>
             <tr><td>Chaincode <code>fabcar</code> deployed</td><td>Passed</td></tr>
             <tr><td><code>initLedger</code> invoked</td><td>Passed</td></tr>
             <tr><td>Admin enrolled</td><td>Passed</td></tr>
             <tr><td><code>appUser</code> registered and enrolled</td><td>Passed</td></tr>
-            <tr><td>Read all endpoint</td><td>Passed</td></tr>
+            <tr><td>Read all endpoint <code>http://localhost:3000/get-asset</code> returned 10 initialized assets</td><td>Passed</td></tr>
             <tr><td>Search by ID</td><td>Passed</td></tr>
             <tr><td>Search by department</td><td>Passed</td></tr>
             <tr><td>Search by device type</td><td>Passed</td></tr>

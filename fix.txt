@@ -1,0 +1,28 @@
+The error happens because you ran the duplicate copy here:
+
+  ~/Desktop/AssetManagement./fabcar
+
+  But startFabric.sh expects this layout:
+
+  fabric-samples/
+    fabcar/
+    test-network/
+    bin/
+    config/
+
+  You already have that correct install here:
+
+  /home/treyan07/fabric-lab/fabric-samples/fabcar
+
+  Run this:
+
+  cd /home/treyan07/fabric-lab/fabric-samples/fabcar
+  sudo chown -R "$USER:$USER" api-server/wallet
+  ./startFabric.sh javascript
+
+  The chown is needed because your wallet files are currently owned by root, which caused the next error:
+
+  rm: cannot remove 'api-server/wallet/admin.id': Permission denied
+
+  Docker and Docker Compose are installed, so after fixing wallet ownership the Fabric network should get past the original ../test-network problem.
+  Note: your Node is v25.6.1; the README recommends Node 18, so switch to Node 18 later if npm or chaincode steps fail.
