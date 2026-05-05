@@ -42,26 +42,41 @@ Each asset on the ledger is identified by a unique ID (e.g., `ASSET001`) and sto
 - `api-server/enrollAdmin.js`
 - `api-server/registerUser.js`
 - `startFabric.sh`
-- All network configuration
+
+## Local Runtime Setup Change
+To make the project run from `/home/treyan07/Desktop/AssetManagement.`, the required Fabric runtime folders `test-network`, `bin`, and `config` are now kept beside `fabcar`. The local `test-network` cleanup was also adjusted so stale Docker ledger volumes are removed correctly before restarting the demo.
 
 ## How to Run
+Use the local project copy, not the old `fabric-samples/fabcar` demo folder.
+
 ```bash
-# 1. Start the network and deploy chaincode
-cd fabric-samples/fabcar
+# 1. Start the Fabric network and deploy chaincode
+cd /home/treyan07/Desktop/AssetManagement./fabcar
 ./startFabric.sh javascript
 
-# 2. Enroll admin and user
+# 2. Enroll API identities
 cd api-server
 node enrollAdmin.js
 node registerUser.js
 
-# 3. Start the backend
+# 3. Start the backend API
 npm start
 
-# 4. Start the frontend (new terminal)
-cd ../fabcar-client
+# 4. Start the frontend in a new terminal
+cd /home/treyan07/Desktop/AssetManagement./fabcar/fabcar-client
 python3 -m http.server 5500
-# Open http://localhost:5500 in browser
+```
+
+Open the frontend in the browser:
+
+```text
+http://localhost:5500
+```
+
+Full run documentation is available in:
+
+```text
+/home/treyan07/Desktop/AssetManagement./RUN_PROJECT_DOCUMENTATION.md
 ```
 
 ## API Endpoints
